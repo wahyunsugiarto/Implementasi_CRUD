@@ -1,5 +1,4 @@
 # latihan_pythondasar
 ```
-chat
-```
-# Implementasi_CRUD
+Dalam kumpulan file ini dipelajari prinsip CRUD (Create, Read, Update dan Delete) dari website
+``'
