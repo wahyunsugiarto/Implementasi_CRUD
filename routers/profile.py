@@ -31,9 +31,12 @@ def view_profile(user_id: int, request: Request, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=404, detail="User tidak ditemukan")
 
-    return templates.TemplateResponse(request, "profile.html", {
+    # Simpan user_id ke cookie supaya halaman todos bisa tahu siapa yang login
+    response = templates.TemplateResponse(request, "profile.html", {
         "user": user
     })
+    response.set_cookie(key="uid", value=str(user.id))
+    return response
 
 
 # ── EDIT PROFIL (Update) ───────────────────────────────────

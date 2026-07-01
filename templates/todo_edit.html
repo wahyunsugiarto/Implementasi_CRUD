@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Todo{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Edit Todo</h1>
+    <p class="subtitle">Ubah informasi todo (UPDATE)</p>
+
+    {# Tampilkan pesan error kalau ada (opsional) #}
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    {# action="/todos/{id}/edit" → endpoint POST untuk menyimpan perubahan #}
+    <form action="/todos/{{ todo.id }}/edit" method="post">
+
+        <div class="form-group">
+            <label for="title">Judul</label>
+            {# value diisi data saat ini, sama seperti pola di profile.html #}
+            <input type="text" id="title" name="title"
+                   value="{{ todo.title }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Deskripsi</label>
+            <input type="text" id="description" name="description"
+                   value="{{ todo.description or '' }}"
+                   placeholder="Deskripsi (opsional)">
+        </div>
+
+        {# Checkbox status selesai. name="is_done" hanya terkirim kalau dicentang #}
+        <div class="form-group">
+            <label style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" name="is_done" value="true"
+                       style="width:auto;"
+                       {% if todo.is_done %}checked{% endif %}>
+                Sudah selesai
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </form>
+
+    <div class="link-text">
+        <a href="/todos">← Kembali ke daftar</a>
+    </div>
+</div>
+{% endblock %}

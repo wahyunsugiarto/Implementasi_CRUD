@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Todo{% endblock %}
+
+{% block content %}
+<div class="card card-wide">
+    <div style="margin-bottom:16px;">
+        <a href="/profile/{{ uid }}"
+           style="font-size:0.85rem; color:#4f46e5; text-decoration:none; font-weight:600;">
+            ← Kembali ke Profil
+        </a>
+    </div>
+
+    <h1>Daftar Todo</h1>
+    <p class="subtitle">Kelola daftar tugas Anda (CRUD)</p>
+
+    {# Pesan sukses lewat query param, mirip pola ?updated di profile.html #}
+    {% if request.query_params.get('added') %}
+    <div class="alert alert-success">Todo baru berhasil ditambahkan!</div>
+    {% endif %}
+    {% if request.query_params.get('updated') %}
+    <div class="alert alert-success">Todo berhasil diperbarui!</div>
+    {% endif %}
+    {% if request.query_params.get('deleted') %}
+    <div class="alert alert-success">Todo berhasil dihapus!</div>
+    {% endif %}
+
+    {# ────────────────────────────────────────── #}
+    {# CREATE → tambah todo baru                   #}
+    {# ────────────────────────────────────────── #}
+    <div class="section-title">Tambah Todo Baru</div>
+
+    {# action="/todos/add" → endpoint POST untuk membuat todo #}
+    <form action="/todos/add" method="post">
+        <div class="form-group">
+            <label for="title">Judul</label>
+            <input type="text" id="title" name="title"
+                   placeholder="Judul todo" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Deskripsi</label>
+            <input type="text" id="description" name="description"
+                   placeholder="Deskripsi (opsional)">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Tambah Todo</button>
+    </form>
+
+    <hr class="divider">
+
+    {# ────────────────────────────────────────── #}
+    {# READ → tampilkan semua todo                 #}
+    {# ────────────────────────────────────────── #}
+    <div class="section-title">Todo Saya ({{ todos|length }})</div>
+
+    {% if todos %}
+        {# Loop setiap todo yang dikirim dari backend #}
+        {% for todo in todos %}
+        <div style="display:flex; align-items:flex-start; gap:12px;
+                    background:#f9fafb; border:1px solid #eee; border-radius:8px;
+                    padding:14px; margin-bottom:10px;">
+
+            {# UPDATE (toggle) → tombol tandai selesai / belum selesai #}
+            <form action="/todos/{{ todo.id }}/toggle" method="post" style="margin-top:2px;">
+                <button type="submit" title="Tandai selesai / belum"
+                        style="background:none; border:none; cursor:pointer; font-size:1.2rem;">
+                    {% if todo.is_done %}✅{% else %}⬜{% endif %}
+                </button>
+            </form>
+
+            {# Isi todo: judul + deskripsi. Dicoret kalau sudah selesai #}
+            <div style="flex:1;">
+                <div style="font-weight:600; color:#1a1a2e;
+                            {% if todo.is_done %}text-decoration:line-through; color:#9ca3af;{% endif %}">
+                    {{ todo.title }}
+                </div>
+                {% if todo.description %}
+                <div style="font-size:0.85rem; color:#666; margin-top:4px;
+                            {% if todo.is_done %}text-decoration:line-through;{% endif %}">
+                    {{ todo.description }}
+                </div>
+                {% endif %}
+            </div>
+
+            {# Tombol aksi: Edit dan Hapus #}
+            <div style="display:flex; gap:6px;">
+                {# UPDATE → link ke halaman edit (todo_edit.html) #}
+                <a href="/todos/{{ todo.id }}/edit">
+                    <button type="button" class="btn btn-secondary"
+                            style="width:auto; padding:6px 12px; font-size:0.85rem;">
+                        Edit
+                    </button>
+                </a>
+
+                {# DELETE → hapus todo, dengan konfirmasi dulu #}
+                <form action="/todos/{{ todo.id }}/delete" method="post"
+                      onsubmit="return confirm('Yakin ingin hapus todo ini?')">
+                    <button type="submit" class="btn btn-danger"
+                            style="width:auto; padding:6px 12px; font-size:0.85rem; margin-top:0;">
+                        Hapus
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        {# Tampilan kosong kalau belum ada todo sama sekali #}
+        <p style="text-align:center; color:#9ca3af; padding:20px 0;">
+            Belum ada todo. Tambahkan yang pertama! 📝
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -5,7 +5,7 @@
 # kita tulis class Python, SQLAlchemy yang urus SQL-nya.
 # ============================================================
 
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Boolean
 from database import Base
 
 # Class User merepresentasikan tabel bernama "users" di database.
@@ -37,3 +37,25 @@ class User(Base):
 
     # Nama file foto profil. Kosong kalau belum upload.
     photo = Column(String, nullable=True)
+
+
+# ============================================================
+# Class TodoItem merepresentasikan tabel "todos" di database.
+# ============================================================
+class TodoItem(Base):
+
+    __tablename__ = "todos"
+
+    # ID unik untuk setiap todo
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Judul singkat todo, wajib diisi
+    title = Column(String, nullable=False)
+
+    # Deskripsi lebih panjang, boleh kosong
+    description = Column(String, nullable=True)
+
+    # Status selesai atau belum. Default False (belum selesai)
+    # UPDATE: field ini yang diubah saat user menandai todo sebagai done
+    is_done = Column(Boolean, default=False, nullable=False)
+
